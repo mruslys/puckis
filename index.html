@@ -1,1 +1,181 @@
-puckiukas
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mano Vokiečių Aviganis — Šuniuko Priežiūros Žaidimas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="dog-identity" id="btn-rename" title="Pakeisti vardą">
+        <div class="avatar-badge" id="stage-badge">🐾</div>
+        <div class="identity-text">
+          <div class="name-row">
+            <span id="dog-name-display">Pučkis</span>
+            <span class="edit-icon">✏️</span>
+          </div>
+          <div class="stage-row">
+            <span id="dog-stage-display">Mažas šuniukas</span>
+            <span class="level-pill">Lygis <strong id="dog-level">1</strong></span>
+          </div>
+          <div class="xp-bar-wrap" title="Patirtis">
+            <div class="xp-bar-fill" id="xp-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="needs-strip" id="needs-strip">
+        <div class="need-item" data-need="hunger" title="Sotumas">
+          <span class="need-icon">🍖</span>
+          <div class="need-track"><div class="need-fill" id="bar-hunger"></div></div>
+        </div>
+        <div class="need-item" data-need="thirst" title="Vanduo">
+          <span class="need-icon">💧</span>
+          <div class="need-track"><div class="need-fill" id="bar-thirst"></div></div>
+        </div>
+        <div class="need-item" data-need="hygiene" title="Švara">
+          <span class="need-icon">🛁</span>
+          <div class="need-track"><div class="need-fill" id="bar-hygiene"></div></div>
+        </div>
+        <div class="need-item" data-need="fun" title="Džiaugsmas">
+          <span class="need-icon">🎾</span>
+          <div class="need-track"><div class="need-fill" id="bar-fun"></div></div>
+        </div>
+        <div class="need-item" data-need="energy" title="Energija">
+          <span class="need-icon">⚡</span>
+          <div class="need-track"><div class="need-fill" id="bar-energy"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="coins-pill" title="Kauliukai (pinigėliai)">
+          <span class="coin-emoji">🦴</span>
+          <span id="coins-display">60</span>
+        </div>
+        <button class="icon-btn" id="btn-facts" title="Aviganio žinios ir pasiekimai">🏆</button>
+        <button class="icon-btn" id="btn-sound" title="Garsas įjungtas / išjungtas">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Speech / Thought Bubble -->
+      <div class="speech-bubble hidden" id="speech-bubble">
+        <span id="speech-text">Au! Labas!</span>
+      </div>
+
+      <!-- Contextual Room Banner / Mini-Game HUD -->
+      <div class="room-overlay-top" id="room-overlay-top">
+        <!-- Populated dynamically for Fetch / Treat Catch / Bath / Training -->
+      </div>
+
+      <!-- Floating Action Bar for Current Room -->
+      <div class="room-tools" id="room-tools">
+        <!-- Populated dynamically per room -->
+      </div>
+
+      <!-- Toast Notifications -->
+      <div class="toast-container" id="toast-container"></div>
+    </main>
+
+    <!-- Bottom Room Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-room="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Namai</span>
+      </button>
+      <button class="nav-btn" data-room="yard">
+        <span class="nav-icon">🌳</span>
+        <span class="nav-label">Kiemas</span>
+      </button>
+      <button class="nav-btn" data-room="bath">
+        <span class="nav-icon">🛁</span>
+        <span class="nav-label">Vonia</span>
+      </button>
+      <button class="nav-btn" data-room="train">
+        <span class="nav-icon">🎓</span>
+        <span class="nav-label">Dresūra</span>
+      </button>
+      <button class="nav-btn" data-room="shop">
+        <span class="nav-icon">🛍️</span>
+        <span class="nav-label">Parduotuvė</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Welcome / Name Puppy Modal -->
+  <div class="modal-backdrop hidden" id="modal-welcome">
+    <div class="modal-card welcome-card">
+      <div class="welcome-hero">🐶✨</div>
+      <h1 id="welcome-title">Sveikas! Susipažink su savo Vokiečių Aviganiu!</h1>
+      <p class="modal-subtitle">Kaip pavadinsi savo naująjį geriausią draugą?</p>
+      <input
+        type="text"
+        id="puppy-name-input"
+        class="name-input"
+        maxlength="16"
+        placeholder="Įrašyk vardą..."
+        value="Pučkis"
+      />
+      <div class="preset-names">
+        <button class="preset-chip" data-name="Pučkis">Pučkis</button>
+        <button class="preset-chip" data-name="Reksas">Reksas</button>
+        <button class="preset-chip" data-name="Maksas">Maksas</button>
+        <button class="preset-chip" data-name="Lokis">Lokis</button>
+        <button class="preset-chip" data-name="Bimas">Bimas</button>
+        <button class="preset-chip" data-name="Bela">Bela</button>
+      </div>
+      <button class="primary-btn big-btn" id="btn-start-game">Pradėti žaisti! 🐾</button>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-backdrop hidden" id="modal-shop">
+    <div class="modal-card shop-card">
+      <div class="modal-header">
+        <h2>🛍️ Šuniuko Parduotuvė</h2>
+        <div class="shop-coins">🦴 <span id="shop-coins-display">60</span></div>
+        <button class="close-btn" data-close="modal-shop">✕</button>
+      </div>
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="food">🍖 Maistas</button>
+        <button class="shop-tab" data-tab="accessories">🧣 Priedai</button>
+        <button class="shop-tab" data-tab="toys">🎾 Žaislai</button>
+      </div>
+      <div class="shop-grid" id="shop-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Facts & Achievements Modal -->
+  <div class="modal-backdrop hidden" id="modal-facts">
+    <div class="modal-card facts-card">
+      <div class="modal-header">
+        <h2>🏆 Pasiekimai ir Žinios</h2>
+        <button class="close-btn" data-close="modal-facts">✕</button>
+      </div>
+      <div class="facts-section">
+        <h3>🌟 Tavo ženkliukai</h3>
+        <div class="badges-grid" id="badges-grid"></div>
+      </div>
+      <div class="facts-section">
+        <h3>📖 Įdomūs faktai apie vokiečių aviganius</h3>
+        <div class="facts-list" id="facts-list"></div>
+      </div>
+      <div class="modal-footer-actions">
+        <button class="danger-link" id="btn-reset-save">🔄 Pradėti iš naujo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="dog-renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
